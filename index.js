@@ -35,7 +35,10 @@ app.get('/', async (req, res) => {
   } catch (e) {
     info = `<div class="note err"><b>Penyimpanan tidak dapat dihubungi.</b><br>${esc(e.name || '')}: ${esc(e.message)}</div>`;
   }
-  res.send(halaman(`<h1>Buku Agenda Surat</h1><p class="sub">Catat dan arsipkan setiap surat yang masuk atau keluar.</p>${info}
+  let stat = '';
+  try { const o = await daftar('surat/'); const kb = o.reduce((a, x) => a + x.Size, 0) / 1024;
+    stat = `<div class="stats"><div><b>${o.length}</b><span>Total berkas</span></div><div><b>${new Set(o.map(x => x.Key.split('/')[1])).size}</b><span>No. Agenda berbeda</span></div><div><b>${kb.toFixed(1)} KB</b><span>Ruang terpakai</span></div></div>`; } catch (e) {}
+  res.send(halaman(`<h1>Buku Agenda Surat</h1><p class="sub">Catat dan arsipkan setiap surat yang masuk atau keluar.</p>${stat}${info}
     <form method="post" action="/unggah" enctype="multipart/form-data"><fieldset><legend>Agenda Baru</legend><div class="row">
       <div><label>No. Agenda</label><input name="kode" placeholder="140/12/XII/2026" required></div>
       <div><label>Perihal</label><input name="nama" required></div>
