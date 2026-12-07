@@ -5,6 +5,7 @@ const os = require('os');
 const { simpan, daftar, ambil, BUCKET } = require('./lib/s3');
 
 const app = express();
+require('./lib/auth')(app, { brand: 'Kantor Desa Bontomarannu', warna: '#7a4b12', slogan: 'Surat masuk dan keluar dicatat dalam buku agenda digital.', loginBg: '', aksi: {'/unggah':'Mengunggah berkas'} });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(__dirname + '/public'));
@@ -17,7 +18,7 @@ const SIDE = `<div class="bx"><h3>Sekretaris Desa</h3><div class="in">Pelayanan 
 function halaman(isi) {
   return `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Kantor Desa Bontomarannu</title><link rel="stylesheet" href="/style.css"></head><body>
-  <header><b>Kantor Desa Bontomarannu<small>Arsip Surat Masuk &amp; Keluar</small></b><div class="m">Server ${esc(os.hostname())}<br>Bucket ${esc(BUCKET)}</div></header>
+  <header><b>Kantor Desa Bontomarannu<small>Arsip Surat Masuk &amp; Keluar</small></b><div class="m">Server ${esc(os.hostname())}<br>Bucket ${esc(BUCKET)}</div></header><section class="hero"><div class="hin"><div><h2>Administrasi Desa Tanpa Kertas</h2><p>Surat masuk dan keluar dicatat dalam buku agenda digital.</p><div class="chips"><span>Kab. Gowa</span><span>Pelayanan 08.00&ndash;14.00</span><span>Arsip tersimpan aman</span></div></div><svg viewBox="0 0 150 150"><rect x="15" y="35" width="120" height="85" rx="6"/><path d="M15 40l60 45 60-45" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="7"/></svg></div></section>
   <div class="grid"><main>${isi}</main><aside>${SIDE}</aside></div></body></html>`;
 }
 
